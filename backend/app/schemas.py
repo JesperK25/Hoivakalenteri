@@ -29,6 +29,19 @@ class UserOut(BaseModel):
     is_active: bool
 
 
+class TyontekijaSummary(BaseModel):
+    """Käynnin yhteydessä näytettävä työntekijä: vain nimi.
+
+    Käynnit näkyvät myös omaisille, joten sähköposti, puhelinnumero ja muut
+    käyttäjätiedot jätetään pois. Esihenkilö saa ne /users-reiteistä.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    full_name: str
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -112,7 +125,7 @@ class KayntiOut(BaseModel):
     status: KayntiStatus
     notes: Optional[str] = None
     asiakas: AsiakasOut
-    tyontekija: Optional[UserOut] = None
+    tyontekija: Optional[TyontekijaSummary] = None
     poikkeus: Optional[PoikkeusOut] = None
 
 

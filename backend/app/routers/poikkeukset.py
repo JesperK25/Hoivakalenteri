@@ -1,4 +1,6 @@
+from datetime import date, datetime
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -9,6 +11,13 @@ from ..models import AsiakasLinkki, Kaynti, KayntiStatus, Poikkeus, Role, User
 from ..schemas import PoikkeusCreate, PoikkeusOut
 
 router = APIRouter(prefix="/poikkeukset", tags=["poikkeukset"])
+
+HELSINKI = ZoneInfo("Europe/Helsinki")
+
+
+def _today() -> date:
+    """Kuluva päivä Suomen ajassa, vaikka palvelin kävisi UTC-ajassa."""
+    return datetime.now(HELSINKI).date()
 
 
 def _can_manage_poikkeus(current_user: User, kaynti: Kaynti, db: Session) -> bool:
@@ -57,6 +66,13 @@ def create_poikkeus(
         raise HTTPException(status_code=403, detail="Ei oikeuksia merkitä poikkeusta tälle käynnille")
     if kaynti.poikkeus is not None:
         raise HTTPException(status_code=400, detail="Käynnille on jo merkitty poikkeus")
+    # Sama sääntö on käyttöliittymässä, mutta se tarkistetaan täällä, koska rajapintaa
+    # voi kutsua suoraan: toteutunutta tai peruttua käyntiä ei voi enää perua.
+    if kaynti.status != KayntiStatus.suunniteltu:
+        raise HTTPException(status_code=400, detail="Poikkeuksen voi merkitä vain suunnitellulle käynnille")
+    # Omainen voi perua vain tulevia käyntejä. Esihenkilö voi kirjata poikkeuksen jälkikäteen.
+    if current_user.role == Role.omainen and kaynti.date < _today():
+        raise HTTPException(status_code=400, detail="Mennyttä käyntiä ei voi enää perua")
     if payload.syy.value == "muu" and not payload.kuvaus:
         raise HTTPException(status_code=400, detail="Kuvaus vaaditaan kun syy on 'muu'")
 

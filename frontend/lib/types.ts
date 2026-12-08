@@ -20,6 +20,12 @@ export interface UserOut {
   is_active: boolean;
 }
 
+/** Käynnin mukana tuleva työntekijä. Rajapinta palauttaa vain nimen, ei yhteystietoja. */
+export interface TyontekijaSummary {
+  id: number;
+  full_name: string;
+}
+
 export interface Poikkeus {
   id: number;
   kaynti_id: number;
@@ -39,6 +45,6 @@ export interface Kaynti {
   status: KayntiStatus;
   notes: string | null;
   asiakas: Asiakas;
-  tyontekija: UserOut | null;
+  tyontekija: TyontekijaSummary | null;
   poikkeus: Poikkeus | null;
 }
