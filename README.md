@@ -21,7 +21,7 @@ Lähihoitajana kotihoidossa) ja full stack -osaamisen.
 
 | Rooli | Näkee kalenterissa | Voi tehdä |
 |---|---|---|
-| Omainen | Vain oman/liitettyjen asiakkaiden käynnit | Merkitä/peruuttaa poikkeuksen omille asiakkailleen |
+| Omainen | Vain oman/liitettyjen asiakkaiden käynnit, työntekijästä vain nimi | Merkitä/peruuttaa poikkeuksen omien asiakkaidensa tuleville suunnitelluille käynneille |
 | Työntekijä | Vain omat aikataulutetut käynnit | Ei voi merkitä poikkeuksia (vain vastaanottaa tiedon) |
 | Esihenkilö | Kaikki käynnit | Hallinnoi asiakkaita, käyttäjiä, liitoksia ja käyntejä; voi merkitä poikkeuksen omaisen puolesta |
 
@@ -63,6 +63,17 @@ npm run dev
 
 Sovellus on osoitteessa http://localhost:3000, API dokumentaatio (Swagger) osoitteessa
 http://localhost:8000/docs.
+
+### Testit
+
+Backendin roolirajauksille on testit. Ne käyttävät muistinvaraista SQLite-kantaa, joten
+Postgresia tai Dockeria ei tarvita.
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
 
 ### Demokäyttäjät (salasana kaikille: `demo1234`)
 

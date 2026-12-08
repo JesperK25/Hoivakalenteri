@@ -28,8 +28,12 @@ export default function KayntiDetailModal({
   const [error, setError] = useState<string | null>(null);
 
   const isFutureOrToday = kaynti.date >= new Date().toISOString().slice(0, 10);
+  // Samat ehdot tarkistetaan palvelimella (routers/poikkeukset.py).
   const canCreatePoikkeus =
-    user?.role === "omainen" && !kaynti.poikkeus && isFutureOrToday;
+    user?.role === "omainen" &&
+    !kaynti.poikkeus &&
+    kaynti.status === "suunniteltu" &&
+    isFutureOrToday;
   const canDeletePoikkeus =
     !!kaynti.poikkeus &&
     (user?.role === "esimies" || user?.id === kaynti.poikkeus.luonut_kayttaja_id);
